@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ingenium</title>
+<style>
+:root{
+  --bg:#f3f3f2; --panel:#ffffff; --text:#1a1a1a; --muted:#6b6b6b; --line:#e4e4e2;
+  --hover:#e9e9e7; --chip:#f5f5f4; --accent:#1a1a1a;
+  --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
+  box-sizing:border-box; padding-top:var(--safe-top); padding-bottom:var(--safe-bottom);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#1b1b1a;--panel:#242423;--text:#ececea;--muted:#9a9a97;--line:#33332f;--hover:#2b2b29;--chip:#2b2b29;--accent:#ececea}
+}
+:root[data-theme="dark"]{--bg:#1b1b1a;--panel:#242423;--text:#ececea;--muted:#9a9a97;--line:#33332f;--hover:#2b2b29;--chip:#2b2b29;--accent:#ececea}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.4 "Inter","Segoe UI",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.app{display:flex;flex-direction:column;height:100%}
+.menubar{display:flex;gap:18px;padding:8px 18px 0;color:var(--muted);font-size:13px}
+.toolbar{display:flex;align-items:center;gap:14px;padding:8px 16px;color:var(--muted)}
+.toolbar svg{width:20px;height:20px}
+.main{flex:1;display:flex;gap:10px;padding:0 6px 6px 0;min-height:0}
+aside{width:250px;flex:none;padding:6px 8px;display:flex;flex-direction:column;overflow:auto}
+aside .item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;width:100%;text-align:left}
+aside .item:hover{background:var(--hover)}
+aside .item svg{width:16px;height:16px;color:var(--muted)}
+.new{background:var(--panel);border:1px solid var(--line);margin-bottom:10px}
+.label{display:flex;justify-content:space-between;align-items:center;padding:0 10px;margin:26px 0 8px;color:var(--muted);font-size:12px}
+.label button{padding:2px;border-radius:4px}
+.conv{display:flex;justify-content:space-between;padding:8px 10px;border-radius:8px;width:100%;text-align:left}
+.conv:hover,.conv.on{background:var(--hover)}
+.conv span:last-child{color:var(--muted);font-size:12px}
+.spacer{flex:1}
+section{flex:1;background:var(--panel);border-radius:14px;display:flex;flex-direction:column;align-items:center;min-width:0;position:relative}
+.stage{flex:1;width:100%;max-width:760px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.logo{width:84px;height:84px;color:#b9b9b7;margin-bottom:34px}
+h1{font-size:24px;font-weight:400;margin:0;text-align:center;letter-spacing:-.2px}
+.thread{width:100%;display:flex;flex-direction:column;gap:12px;align-self:stretch}
+.msg{max-width:80%;padding:10px 14px;border-radius:14px;background:var(--chip);align-self:flex-end}
+.msg.bot{background:none;align-self:flex-start;color:var(--muted);padding-left:0}
+.bottom{width:100%;max-width:780px;padding:0 20px 24px}
+.sugg{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:0 auto 22px;width:max-content;max-width:100%}
+.sugg button{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:8px}
+.sugg button:hover{background:var(--hover)}
+.dot{width:16px;height:16px;border-radius:50%;flex:none}
+.composer{border:1px solid var(--line);border-radius:18px;background:var(--chip)}
+.ctx{display:flex;gap:8px;padding:10px 14px;color:var(--muted);font-size:13px}
+.ctx button{display:flex;gap:6px;align-items:center;padding:2px 6px;border-radius:6px}
+.ctx button:hover{background:var(--hover)}
+.box{background:var(--panel);border-radius:16px;padding:12px 16px 10px;border-top:1px solid var(--line)}
+textarea{width:100%;border:0;background:none;resize:none;color:inherit;font:inherit;min-height:28px;max-height:140px;outline-offset:4px}
+textarea::placeholder{color:var(--muted)}
+.row{display:flex;align-items:center;gap:10px;margin-top:8px;color:var(--muted);font-size:12.5px}
+.row .grow{flex:1}
+.send{width:30px;height:30px;border-radius:50%;background:var(--hover);display:grid;place-items:center}
+.send:hover{background:var(--line)}
+.send svg,.row svg{width:16px;height:16px}
+.sr{position:absolute;left:-9999px}
+.mwrap{position:relative}
+.mbtn{display:flex;gap:6px;align-items:center;padding:5px 10px;border-radius:999px;background:var(--hover)}
+.menu{position:absolute;bottom:calc(100% + 8px);left:0;width:330px;max-width:84vw;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.2);padding:6px 0;z-index:20;font-size:13.5px;color:var(--text)}
+.menu[hidden]{display:none}
+.menu.down{bottom:auto;top:calc(100% + 6px);left:auto;right:0;width:180px}
+.menu .mh{padding:8px 16px;color:var(--muted)}
+.menu .mi{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:8px 16px;text-align:left}
+.menu .mi:hover{background:var(--hover)}
+.menu .mi.dis{color:var(--muted)}
+.menu .mi svg{width:16px;height:16px;margin-right:6px;flex:none}
+.menu .mi.l{justify-content:flex-start}
+.menu .note{padding:8px 16px;font-size:12.5px;line-height:1.45}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+.tag{font-size:12px;color:var(--muted)}
+.ntag{background:var(--hover);border-radius:999px;padding:1px 8px;font-size:12px;color:var(--muted)}
+.quota{display:flex;justify-content:space-between;align-items:center;padding:8px 16px}
+.upg{padding:6px 16px;border:1px solid var(--line);border-radius:999px}
+.upg:hover{background:var(--hover)}
+.icons{display:flex;gap:10px;align-items:center}
+.label svg{width:16px;height:16px}
+.sub{bottom:0;left:calc(100% + 6px);width:320px}
+.urow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px}
+.amber{color:#b7791f;display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}
+.ring{width:16px;height:16px;border:1.5px solid var(--muted);border-radius:50%;display:inline-block}
+.menu .mi.on{background:var(--hover)}
+@media (max-width:700px){.sub{position:static;width:auto;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}}
+.crow{display:flex;align-items:center;border-radius:8px}
+.crow:hover,.crow.on{background:var(--hover)}
+.crow .conv{flex:1;min-width:0;background:none}
+.crow .conv span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:8px}
+.del{padding:4px 8px;margin-right:4px;color:var(--muted);opacity:0;border-radius:6px}
+.crow:hover .del,.del:focus-visible{opacity:1}
+.ren{flex:1;min-width:0;margin:3px 4px;padding:6px 8px;border:1px solid var(--accent);border-radius:8px;background:var(--panel);color:inherit;font:inherit}
+.menubar{gap:4px;padding:6px 10px 0}
+.mb{position:relative}
+.mt{padding:3px 9px;border-radius:6px;color:var(--muted)}
+.mt:hover,.mt.on{background:var(--hover);color:var(--text)}
+.mb .menu{top:calc(100% + 4px);bottom:auto;left:0;width:250px}
+.menu .mi.st:hover{background:none}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--accent);color:var(--panel);padding:9px 16px;border-radius:999px;font-size:13px;z-index:50}
+.toast[hidden]{display:none}
+#dock{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;z-index:40;color:var(--muted)}
+#dock[hidden]{display:none}
+#dock button{padding:8px 18px;border-radius:999px;background:var(--accent);color:var(--panel)}
+#pal{width:min(520px,94vw);height:auto;max-height:70vh;border-radius:16px;margin:12vh auto auto}
+#pal[open]{flex-direction:column}
+#pal input{border:0;border-bottom:1px solid var(--line);padding:14px 16px;background:none;color:inherit;font:inherit;outline:0}
+#pal .pl{overflow:auto;padding:6px}
+#pal .mi{display:flex;justify-content:space-between;width:100%;padding:9px 12px;border-radius:8px;text-align:left}
+#pal .mi.on,#pal .mi:hover{background:var(--hover)}
+.kb{padding:4px 8px;border-radius:6px;font-size:18px;line-height:1;color:var(--muted)}
+.kb:hover,.kb[aria-expanded='true']{background:var(--hover);color:var(--text)}
+.lvrow{padding:4px 16px 10px}
+.lvrow .seg{margin:6px 0}
+.lvrow .seg button{flex:1;padding:6px 4px}
+#scan{width:min(720px,96vw);height:min(80vh,760px)}
+#scan[open]{flex-direction:column}
+#scan .sh{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 26px 10px}
+#scan h2{margin:0;font-size:20px;font-weight:500}
+#scan .sub{color:var(--muted);margin:4px 0 0}
+#scan .sbd{flex:1;overflow:auto;padding:6px 26px 24px}
+#scan h3{font-size:14px;font-weight:500;margin:20px 0 0}
+.sx2{width:34px;height:34px;border-radius:50%;font-size:22px}
+.sx2:hover{background:var(--hover)}
+.step{display:flex;gap:10px;padding:7px 0;color:var(--muted)}
+.step.done{color:var(--text)}
+.btn{padding:9px 18px;border-radius:999px;background:var(--accent);color:var(--panel)}
+.btn.sec{background:var(--hover);color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.chip{background:var(--hover);border-radius:999px;padding:4px 12px;font-size:12.5px}
+.rule{display:flex;align-items:center;gap:10px;padding:8px 12px}
+.rule+.rule{border-top:1px solid var(--line)}
+.rtx{flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;padding:5px 6px;border-radius:6px}
+.rtx:focus{background:var(--chip);outline:1px solid var(--line)}
+.rx{color:var(--muted);padding:4px 8px;border-radius:6px}
+.rx:hover{background:var(--hover)}
+.ask{border:1px solid color-mix(in srgb,#b7791f 50%,var(--panel));background:color-mix(in srgb,#b7791f 10%,var(--panel));border-radius:14px;padding:14px;margin:12px 0}
+.bar{height:6px;border-radius:99px;background:var(--hover);margin:0 16px 10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.menu hr+hr{display:none}
+.tb{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;color:inherit}
+.tb:hover,.tb[aria-pressed='false']{background:var(--hover)}
+aside{transition:width .25s ease,padding .25s ease,opacity .2s ease}
+.main.nosb aside{width:0;padding-left:0;padding-right:0;margin-right:-10px;opacity:0;overflow:hidden;pointer-events:none}
+@media (max-width:760px){.main.showsb aside{display:flex;position:fixed;inset:0 auto 0 0;width:min(280px,86vw);z-index:30;background:var(--bg);box-shadow:4px 0 24px rgba(0,0,0,.25);padding-top:calc(64px + env(safe-area-inset-top,0px))}}
+#pal{overflow:visible}
+#pal .ph{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+#pal .ph input{flex:1;min-width:0;border:0;padding:8px}
+#pal .pl{min-height:0}
+.scope{display:flex;gap:6px;align-items:center;padding:6px 12px;border-radius:999px;background:var(--hover);white-space:nowrap}
+.tb.on{background:var(--hover)}
+.att{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.att span{display:flex;align-items:center;gap:4px;background:var(--hover);border-radius:999px;padding:3px 6px 3px 12px;font-size:12.5px}
+.att button{padding:0 6px;color:var(--muted)}
+.msg{white-space:pre-wrap}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(4px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes float{50%{transform:translateY(-6px)}}
+@keyframes dlg{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes bounce{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes slidein{from{transform:translateX(-100%)}to{transform:none}}
+button{transition:background-color .15s,color .15s,opacity .15s,transform .12s,box-shadow .15s}
+.btn:active,.pill:active,.upg:active,.tb:active,.send:active,.item:active,.mbtn:active,.scope:active{transform:scale(.96)}
+.menu:not([hidden]){animation:pop .14s ease-out;transform-origin:bottom left}
+.menu.down{transform-origin:top right}
+.mb .menu{transform-origin:top left}
+dialog[open]{animation:dlg .22s ease-out}
+dialog[open]::backdrop{animation:fade .22s ease-out}
+.toast:not([hidden]){animation:toastin .2s ease-out}
+.logo{animation:fade .8s both,float 5s ease-in-out .8s infinite}
+h1{animation:rise .6s both}
+.sugg button{animation:rise .5s both}
+.sugg button:nth-child(1){animation-delay:.1s}
+.sugg button:nth-child(2){animation-delay:.2s}
+.sugg button:nth-child(3){animation-delay:.3s}
+.sugg button:hover{transform:translateX(3px)}
+.msg:last-child{animation:rise .25s ease-out}
+.typing{display:flex;gap:5px;padding:12px 0}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:bounce 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}
+.typing i:nth-child(3){animation-delay:.3s}
+.composer{transition:box-shadow .2s,border-color .2s}
+.composer:focus-within{border-color:color-mix(in srgb,var(--accent) 35%,var(--line));box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 8%,transparent)}
+.send:hover svg{transform:translateX(2px)}
+.send svg{transition:transform .15s}
+.card{transition:transform .15s,border-color .15s,background-color .15s}
+.card:hover{transform:translateY(-2px)}
+.tog{transition:background-color .15s}
+.crow{transition:background-color .15s}
+@media (max-width:760px){.main.showsb aside{animation:slidein .22s ease-out}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.perm{display:flex;gap:12px;align-items:flex-start;width:100%;padding:8px 16px;text-align:left}
+.perm:hover{background:var(--hover)}
+.perm b{font-weight:500;display:block}
+.perm small{display:block;color:var(--muted);font-size:12.5px}
+.perm svg{width:18px;height:18px;flex:none;margin-top:2px}
+.perm .ck{margin-left:auto}
+#permico svg{width:14px;height:14px}
+#plugd{width:min(620px,96vw);height:min(70vh,640px)}
+#plugd[open]{flex-direction:column}
+#plugd .sh{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 26px 10px}
+#plugd h2{margin:0;font-size:20px;font-weight:500}
+#plugd .sub{color:var(--muted);margin:4px 0 0}
+#plugd .sbd{flex:1;overflow:auto;padding:6px 26px 24px}
+#plugd h3{font-size:14px;font-weight:500;margin:20px 0 0}
+#setup{width:min(560px,96vw);height:min(78vh,640px)}
+#setup[open]{flex-direction:column}
+.sdots{display:flex;gap:6px;justify-content:center;padding:22px 26px 0}
+.dot2{width:26px;height:4px;border-radius:99px;background:var(--line);transition:background-color .2s}
+.dot2.on{background:var(--accent)}
+#setup .sbd{flex:1;overflow:auto;padding:22px 32px}
+#setup h2{margin:0 0 6px;font-size:24px;font-weight:500}
+#setup .sub{color:var(--muted);margin:0 0 22px}
+.sfoot{display:flex;align-items:center;gap:10px;padding:14px 26px;border-top:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+#splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transition:opacity .5s ease}
+#splash.out{opacity:0;pointer-events:none}
+#splash svg{width:72px;height:72px;color:var(--accent);animation:pop .5s ease-out both}
+#splash b{font-size:22px;font-weight:500;letter-spacing:-.2px;animation:rise .5s .1s ease-out both}
+#splash small{color:var(--muted);animation:rise .5s .2s ease-out both}
+.sbar{width:140px;height:3px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}
+.sbar i{display:block;height:100%;width:0;background:var(--accent);animation:load 1s ease-out forwards}
+@keyframes load{to{width:100%}}
+:root{--r:14px;--ga:.55;--blur:24px;--acc:#6366f1}
+.app{position:relative;z-index:1}
+html[data-wall=aurora]{--w1:color-mix(in srgb,#34d399 60%,transparent);--w2:color-mix(in srgb,#8b5cf6 60%,transparent);--w3:color-mix(in srgb,#38bdf8 55%,transparent)}
+html[data-wall=sunset]{--w1:color-mix(in srgb,#fb923c 60%,transparent);--w2:color-mix(in srgb,#ec4899 60%,transparent);--w3:color-mix(in srgb,#8b5cf6 55%,transparent)}
+html[data-wall=ocean]{--w1:color-mix(in srgb,#38bdf8 60%,transparent);--w2:color-mix(in srgb,#14b8a6 60%,transparent);--w3:color-mix(in srgb,#6366f1 55%,transparent)}
+html[data-wall=forest]{--w1:color-mix(in srgb,#84cc16 55%,transparent);--w2:color-mix(in srgb,#0d9488 60%,transparent);--w3:color-mix(in srgb,#22c55e 55%,transparent)}
+html[data-wall=graphite]{--w1:color-mix(in srgb,#9ca3af 55%,transparent);--w2:color-mix(in srgb,#6b7280 55%,transparent);--w3:color-mix(in srgb,#d1d5db 50%,transparent)}
+html[data-wall=accent]{--w1:color-mix(in srgb,var(--acc) 60%,transparent);--w2:color-mix(in srgb,color-mix(in srgb,var(--acc) 55%,#ec4899) 60%,transparent);--w3:color-mix(in srgb,color-mix(in srgb,var(--acc) 50%,#06b6d4) 55%,transparent)}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(12vmax,8vmax) scale(1.2)}}
+@keyframes drift2{from{transform:translate(0,0) scale(1.1)}to{transform:translate(-10vmax,-12vmax) scale(.9)}}
+html[data-style=glass] body{background:radial-gradient(60% 50% at 15% 10%,var(--w1),transparent 70%),radial-gradient(55% 55% at 90% 20%,var(--w2),transparent 70%),radial-gradient(60% 60% at 60% 95%,var(--w3),transparent 70%),var(--bg)}
+html[data-style=glass] body::before,html[data-style=glass] body::after{content:'';position:fixed;z-index:0;pointer-events:none;border-radius:50%;filter:blur(80px);opacity:.8}
+html[data-style=glass] body::before{left:-12vmax;top:-12vmax;width:60vmax;height:60vmax;background:var(--w1);animation:drift 24s ease-in-out infinite alternate}
+html[data-style=glass] body::after{right:-14vmax;bottom:-14vmax;width:64vmax;height:64vmax;background:var(--w2);animation:drift2 30s ease-in-out infinite alternate}
+html[data-style=glass] section,html[data-style=glass] .main aside{background-color:color-mix(in srgb,var(--panel) calc(var(--ga)*100%),transparent);background-image:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,0) 45%);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.7);backdrop-filter:blur(var(--blur)) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.18),0 18px 50px -12px rgba(0,0,0,.28)}
+html[data-style=glass] .main aside{border-radius:var(--r);margin-left:6px}
+html[data-glow=on][data-style=glass] section{background-image:radial-gradient(420px circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.2),transparent 60%),linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,0) 45%);background-attachment:fixed,scroll}
+html[data-style=glass] .menu,html[data-style=glass] dialog,html[data-style=glass] .toast{background-color:color-mix(in srgb,var(--panel) min(100%,calc(var(--ga)*100% + 25%)),transparent);background-image:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,0) 50%);-webkit-backdrop-filter:blur(calc(var(--blur)*1.2)) saturate(1.8);backdrop-filter:blur(calc(var(--blur)*1.2)) saturate(1.8);border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 24px 60px -10px rgba(0,0,0,.35)}
+html[data-style=glass] dialog::backdrop{background:rgba(0,0,0,.22);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html[data-style=glass] .composer{background-color:color-mix(in srgb,var(--chip) calc(var(--ga)*100%),transparent);-webkit-backdrop-filter:blur(var(--blur)) saturate(1.6);backdrop-filter:blur(var(--blur)) saturate(1.6);border-color:rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 12px 36px -10px rgba(0,0,0,.25)}
+html[data-style=glass] .box{background:color-mix(in srgb,var(--panel) calc(var(--ga)*100%),transparent);border-top-color:rgba(255,255,255,.35)}
+html[data-style=glass] .msg:not(.bot){background:color-mix(in srgb,var(--panel) 65%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 18px -8px rgba(0,0,0,.25)}
+html[data-style=glass] .group,html[data-style=glass] .card{background-color:color-mix(in srgb,var(--panel) 40%,transparent);border-color:rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+html[data-style=glass] .new{background:color-mix(in srgb,var(--panel) 55%,transparent);border-color:rgba(255,255,255,.4)}
+section{border-radius:var(--r)}
+.composer{border-radius:calc(var(--r) + 4px)}
+.box{border-radius:calc(var(--r) + 2px)}
+.menu,.card,.group,.msg{border-radius:var(--r)}
+aside .item{border-radius:calc(var(--r)*.6)}
+html dialog{border-radius:calc(var(--r)*2)}
+html[data-accent] .btn:not(.sec),html[data-accent] .toast{color:#fff}
+html[data-dens=compact] body{font-size:13px}
+html[data-dens=spacious] body{font-size:15px}
+html[data-dens=compact] aside .item,html[data-dens=compact] .conv{padding-top:5px;padding-bottom:5px}
+html[data-dens=compact] .srow{padding-top:8px;padding-bottom:8px}
+html[data-dens=compact] .menu .mi{padding-top:5px;padding-bottom:5px}
+html[data-dens=spacious] aside .item,html[data-dens=spacious] .conv{padding-top:12px;padding-bottom:12px}
+html[data-dens=spacious] .srow{padding-top:16px;padding-bottom:16px}
+html[data-dens=spacious] .menu .mi{padding-top:11px;padding-bottom:11px}
+html[data-font=serif] body{font-family:Georgia,'Iowan Old Style','Times New Roman',serif}
+html[data-font=mono] body{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+html[data-font=rounded] body{font-family:'Nunito','Varela Round','Segoe UI Rounded',ui-rounded,system-ui,sans-serif}
+html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *::after{animation:none!important;transition:none!important}
+.sws{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:230px}
+.sw{width:24px;height:24px;border-radius:50%;border:2px solid transparent;box-shadow:0 0 0 1px var(--line)}
+.sw.on{border-color:var(--panel);box-shadow:0 0 0 2px var(--text)}
+.sw:hover{transform:scale(1.12)}
+.srow input[type=range]{width:140px;padding:0;border:0;background:none;accent-color:var(--accent)}
+#modd{width:min(720px,96vw);height:min(80vh,720px)}
+#modd[open]{flex-direction:column}
+#modd .sh{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 26px 10px}
+#modd h2{margin:0;font-size:20px;font-weight:500}
+#modd .sub{color:var(--muted);margin:4px 0 0}
+#modd .sbd{flex:1;overflow:auto;padding:6px 26px 24px}
+.ph2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:0 26px 6px}
+.ph2 input{flex:1;min-width:140px;padding:9px 12px;border:1px solid var(--line);border-radius:999px;background:var(--chip);color:inherit;font:inherit}
+dialog{border:0;padding:0;border-radius:28px;background:var(--panel);color:var(--text);width:min(1000px,96vw);height:min(86vh,820px);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog[open]{display:flex}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+.snav{width:200px;flex:none;background:var(--bg);padding:10px;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.ssearch{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:999px;background:var(--hover);color:inherit;font:inherit;margin-bottom:8px}
+.sgroup{padding:8px 8px 4px;color:var(--muted);font-size:12.5px}
+.snav .nv{padding:8px 10px;border-radius:10px;text-align:left;width:100%}
+.snav .nv:hover{background:var(--hover)}
+.snav .nv.on{background:var(--line)}
+.sprof{display:flex;gap:10px;align-items:center;padding:12px 8px 4px;border-top:1px solid var(--line);margin-top:8px}
+.av{width:30px;height:30px;border-radius:50%;background:#5b2fb3;color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
+.sprof small{display:block;color:var(--muted);font-size:12px}
+.sbody{flex:1;overflow:auto;padding:40px 48px;position:relative}
+.sinner{max-width:630px;margin:0 auto}
+.sx{position:absolute;top:18px;right:20px;width:34px;height:34px;border-radius:50%;font-size:22px;z-index:2}
+.sx:hover{background:var(--hover)}
+.sinner h2{font-size:22px;font-weight:400;margin:0 0 8px}
+.sinner .sub{color:var(--muted);margin:0 0 26px}
+.sinner h3{font-size:15px;font-weight:400;margin:26px 0 4px}
+.sinner .hint{color:var(--muted);font-size:12.5px;margin:0 0 10px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left;background:var(--panel)}
+.card.on{background:color-mix(in srgb,#4a7bd0 14%,var(--panel));border-color:color-mix(in srgb,#4a7bd0 45%,var(--panel))}
+.card b{display:block;font-weight:500;margin:12px 0 4px}
+.card span{color:var(--muted);font-size:12.5px}
+.group{border:1px solid var(--line);border-radius:14px;margin-top:10px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 14px}
+.srow+.srow{border-top:1px solid var(--line)}
+.srow .t{font-size:14px}.srow .d{color:var(--muted);font-size:12.5px;margin-top:2px}
+.pill{background:var(--hover);border-radius:999px;padding:7px 16px;font-size:13.5px;white-space:nowrap}
+.badge{background:var(--hover);border-radius:999px;padding:0 7px;font-size:11px;margin-left:6px}
+.seg{display:flex;background:var(--hover);border-radius:999px;padding:3px;border:1px solid var(--line)}
+.seg button{padding:6px 12px;border-radius:999px;font-size:13.5px;white-space:nowrap}
+.seg button.on{background:var(--panel);box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.tog{width:38px;height:22px;border-radius:999px;background:var(--line);position:relative;flex:none}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--panel);transition:transform .15s}
+.tog.on{background:var(--accent)}.tog.on::after{transform:translateX(16px)}
+.srow input{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--chip);color:inherit;font:inherit;width:200px}
+@media (max-width:700px){dialog[open]{flex-direction:column}.snav{width:100%;flex-direction:row;align-items:center;overflow-x:auto;padding:8px}.ssearch,.sgroup,.sprof{display:none}.snav .nv{width:auto;white-space:nowrap}.sbody{padding:56px 18px 24px}.cards{grid-template-columns:1fr}}
+@media (max-width:760px){
+  aside{display:none}.main{padding:0 6px 6px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class='menubar' id='menubar'>
+    <span class='mb'><button class='mt' aria-haspopup='true' aria-expanded='false'>Ingenium</button><div class='menu' hidden><div class='mi st'>Version 1.0.0</div><button class='mi' data-act='update'>Check for Updates</button><button class='mi' data-act='setup'>Run Setup...</button></div></span>
+    <span class='mb'><button class='mt' aria-haspopup='true' aria-expanded='false'>Workspace</button><div class='menu' hidden><button class='mi' data-act='newchat'><span>New Conversation</span><span class='tag'>Ctrl+N</span></button><button class='mi' data-act='newproj'>Create Project</button><button class='mi' data-act='projfile'>Add Project from File...</button><button class='mi' data-act='palette'><span>Command Palette</span><span class='tag'>Ctrl+Shift+P</span></button></div></span>
+    <span class='mb'><button class='mt' aria-haspopup='true' aria-expanded='false'>View</button><div class='menu' hidden><button class='mi' data-act='zin'>Zoom In</button><button class='mi' data-act='zout'>Zoom Out</button><button class='mi' data-act='zreset'>Reset Zoom</button><button class='mi' data-act='sidebar'><span>Toggle Sidebar</span><span class='tag'>Ctrl+B</span></button></div></span>
+    <span class='mb'><button class='mt' aria-haspopup='true' aria-expanded='false'>Window</button><div class='menu' hidden><button class='mi' data-act='min'>Minimize</button><button class='mi' data-act='max'>Maximize</button><button class='mi' data-act='close'>Close</button></div></span>
+  </div>
+  <div class="toolbar" aria-label="Toolbar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20 12 4l8 16M8 14h8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <button class="tb" id="sbToggle" aria-label="Toggle sidebar" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M10 5v14"/></svg></button>
+    <button class="tb" id="srchBtn" aria-label="Search conversations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6"/><path d="m20 20-4-4" stroke-linecap="round"/></svg></button>
+    <span class='mwrap' style='margin-left:auto'>
+      <button class='kb' id='kbtn' aria-label='More options' aria-haspopup='true' aria-expanded='false'>⋮</button>
+      <div class='menu down' id='kmenu' hidden>
+        <button class='mi' id='plug'><span style='display:flex;align-items:center'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M10 4a2 2 0 1 1 4 0v2h4a1 1 0 0 1 1 1v4h-2a2 2 0 1 0 0 4h2v4a1 1 0 0 1-1 1h-4v-2a2 2 0 1 0-4 0v2H6a1 1 0 0 1-1-1v-4h2a2 2 0 1 0 0-4H5V7a1 1 0 0 1 1-1h4V4Z'/></svg>Plugins</span><span>›</span></button>
+        <div class='menu sub' id='psub' hidden style='left:auto;right:calc(100% + 6px);top:0;bottom:auto;width:230px'>
+          <div class='mh'>Plugins</div>
+          <div class='note tag' id='pcount'>No plugins installed yet.</div><button class='mi' id='pmanage'>Manage plugins</button>
+        </div>
+      </div>
+    </span>
+  </div>
+  <div class="main">
+    <aside>
+      <button class="item new" id="newConv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>New Conversation</button>
+      <button class="item" id="modBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>Models</button>
+      <button class="item" id="plugBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4a2 2 0 1 1 4 0v2h4a1 1 0 0 1 1 1v4h-2a2 2 0 1 0 0 4h2v4a1 1 0 0 1-1 1h-4v-2a2 2 0 1 0-4 0v2H6a1 1 0 0 1-1-1v-4h2a2 2 0 1 0 0-4H5V7a1 1 0 0 1 1-1h4V4Z"/></svg>Plugins<span class="badge" id="plugBadge" hidden></span></button>
+      <button class="item" id="scanBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M4 12h16"/></svg>Project Scan<span class="badge" id="scanBadge" hidden></span></button>
+      <div class="label"><span>Projects</span><span class="icons">
+        <button aria-label="Filter projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg></button>
+        <span class="mwrap"><button id="pbtn" aria-label="Project options" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h4l2 2h8a1 1 0 0 1 1 1v4M18 15v6M15 18h6"/></svg></button>
+          <div class="menu down" id="pmenu" hidden>
+            <button class="mi l" id="newProj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h4l2 2h8a1 1 0 0 1 1 1v4M18 15v6M15 18h6"/></svg>New Project</button>
+            <button class="mi l" id="sshHost"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 10 3 2-3 2M13 15h4"/></svg>SSH Host...</button>
+            <button class="mi l" id="projFileBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM14 3v5h5"/></svg>Add from File...</button>
+            <input type="file" id="projFile" accept=".sln,.csproj,.unity,.asmdef,.txt,.json" hidden>
+          </div></span></span></div>
+      <div id="projs"></div>
+      <div class="label" style="margin-top:22px"><span>Conversations</span><button id="plus" aria-label="New conversation">＋</button></div>
+      <div id="convs"></div>
+      <div class="spacer"></div>
+      <button class="item" id="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Settings</button>
+    </aside>
+
+    <section>
+      <div class="stage" id="stage">
+        <svg class="logo" id="logo" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 6C60 6 66 12 72 24L96 90c1 3-1 5-4 4-10-3-18-8-28-8H36C26 86 18 91 8 94c-3 1-5-1-4-4L28 24C34 12 40 6 50 6Z"/></svg>
+        <h1 id="hello">Welcome back, <span id="uname">Nyvarix</span>. Where should we pick up?</h1>
+        <div class="thread" id="thread" hidden></div>
+      </div>
+      <div class="bottom">
+        <div class="sugg" id="sugg">
+          <button data-p="Build me a web app"><span class="dot" style="background:conic-gradient(#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0)"></span>Build me a web app</button>
+          <button data-p="Add a feature to my app"><span class="dot" style="background:#4285f4;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)"></span>Add a feature to my app</button>
+          <button data-p="Bring over my setup from other developer tools"><svg class="dot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 20 12 4l8 16M8 14h8"/></svg>Bring over my setup from other developer tools</button>
+        </div>
+        <div class="composer">
+          <div class="ctx">
+            <button>🖥 This Computer ⌄</button><span class="mwrap"><button id="cpbtn" aria-haspopup="true" aria-expanded="false"><span id="cpname">No Project</span> ⌄</button>
+              <div class="menu" id="cpmenu" hidden style="width:260px">
+                <div class="mh" id="cphead">No projects found</div>
+                <div id="cplist"></div>
+                <hr>
+                <button class="mi l" id="cpnew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h4l2 2h8a1 1 0 0 1 1 1v4M18 15v6M15 18h6"/></svg>New Project</button>
+                <hr>
+                <button class="mi l" id="cpfile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM14 3v5h5"/></svg>Add from File...</button>
+                <button class="mi" id="cpnone"><span style="display:flex;align-items:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a1 1 0 0 1 1-1h4l2 2h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6ZM3 3l18 18"/></svg>No Project</span><span></span></button>
+              </div></span>
+          </div>
+          <div class="box">
+            <div class="att" id="att" hidden></div>
+            <label class="sr" for="in">Message</label>
+            <textarea id="in" rows="1" placeholder="Ask anything, @ to mention, / for actions"></textarea>
+            <div class="row">
+              <span class="mwrap"><button id="plusbtn" aria-label="Add context" aria-haspopup="true" aria-expanded="false" style="font-size:18px">＋</button>
+              <div class="menu" id="ctxmenu" hidden style="width:220px">
+                <div class="mh">Add Context</div>
+                <button class="mi l" data-c="files"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11l-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg>Files</button>
+                <button class="mi l" data-c="folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6a1 1 0 0 1 1-1h4l2 2h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6Z"/></svg>Folder</button>
+                <button class="mi l" data-c="mentions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7"/></svg>Mentions</button>
+                <button class="mi l" data-c="actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 15l6-6"/></svg>Actions</button>
+                <button class="mi l" data-c="browser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Browser</button>
+                <button class="mi" data-c="drive"><span style="display:flex;align-items:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8l5 9-4 7H7l-4-7 5-9Z"/></svg>Drive</span><span class="tag">Set up</span></button>
+              </div>
+              <input type="file" id="fileIn" multiple hidden>
+              <input type="file" id="dirIn" webkitdirectory hidden></span>
+              <span class="mwrap">
+                <button class="mbtn" id="mbtn" aria-haspopup="true" aria-expanded="false"><span id="mname"></span> <span class="tag lvl">Medium</span> ⌄</button>
+                <div class="menu" id="mmenu" hidden>
+                  <div class="mh">Local model</div>
+                  <div class="lvrow"><span class="tag">Usage level</span>
+                    <div class="seg" id="lvseg"><button data-l="Low">Low</button><button data-l="Medium">Medium</button><button data-l="High">High</button><button data-l="Ultra">Ultra</button></div>
+                    <span class="tag" id="lvdesc"></span><span class="tag" id="lvwarn" style="display:block;margin-top:4px"></span></div>
+                  <div id="mlist"></div><button class="mi" id="browseModels"><span>Browse models...</span><span>›</span></button>
+                  <hr>
+                  
+                  
+                  
+                  
+                  
+                  
+                  <hr>
+                  <button class="mi" id="vu"><span style="display:flex;align-items:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 17 4-5"/></svg>View Usage</span><span>›</span></button>
+                  <div class="menu sub" id="usub" hidden>
+                    <div class="mh">Usage</div>
+                    <div class="urow"><div><div>Graphics memory</div><div class="tag" id="vsub"></div></div><span class="tag" id="vfree"></span></div>
+                    <div class="bar"><i id="vbar"></i></div>
+                    <hr>
+                    <div class="quota"><div><b style="font-weight:500">Starter Quota</b><div class="tag">Higher limits on AI Pro</div></div><button class="upg">Upgrade</button></div>
+                  </div>
+                  <hr>
+                  <div class="quota"><div><b style="font-weight:500">Starter Quota</b><div class="tag">Higher limits on AI Pro</div></div><button class="upg">Upgrade</button></div>
+                </div>
+              </span>
+              <span class="grow"></span>
+              <span class="mwrap"><button class="mbtn" id="permbtn" aria-haspopup="true" aria-expanded="false"><span id="permico" style="display:flex"></span><span id="permname">Default</span> ⌄</button>
+                <div class="menu" id="permmenu" hidden style="width:300px;left:auto;right:0"><div class="mh">Local Permissions</div></div></span>
+              <button class="send" id="send" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<div id='splash' role='status' aria-label='Starting Ingenium'><svg viewBox='0 0 100 100' fill='currentColor' aria-hidden='true'><path d='M50 6C60 6 66 12 72 24L96 90c1 3-1 5-4 4-10-3-18-8-28-8H36C26 86 18 91 8 94c-3 1-5-1-4-4L28 24C34 12 40 6 50 6Z'/></svg><b>Ingenium</b><small>Version 1.0.0</small><div class='sbar'><i></i></div></div>
+<div class='toast' id='toast' role='status' hidden></div>
+<dialog id='setup' aria-label='Setup'><div class='sdots' id='sdots'></div><div class='sbd' id='sbody'></div><div class='sfoot' id='sfoot'></div></dialog>
+<dialog id='modd' aria-label='Models'><div class='sh'><div><h2>Models</h2><p class='sub'>Download open models and run them on your computer.</p></div><button class='sx2' id='modx' aria-label='Close'>×</button></div><div class='ph2'><input id='modq' type='search' placeholder='Search models' aria-label='Search models'><div class='seg' id='modf'><button data-v='all' class='on'>All</button><button data-v='fits'>Fits your card</button><button data-v='on'>Installed</button></div></div><div class='sbd' id='modbd'></div></dialog>
+<dialog id='plugd' aria-label='Plugins'><div class='sh'><div><h2>Plugins</h2><p class='sub'>Add tools that Ingenium can use in your project.</p></div><button class='sx2' id='plugx' aria-label='Close'>×</button></div><div class='sbd' id='pbd'></div></dialog>
+<dialog id='scan' aria-label='Project scan'><div class='sh'><div><h2>Project Scan</h2><p class='sub' id='ssub'></p></div><button class='sx2' id='scx' aria-label='Close'>×</button></div><div class='sbd' id='sbd'></div></dialog>
+<div id='dock' hidden><p id='dtxt'></p><button id='dbtn'>Restore</button></div>
+<dialog id='pal' aria-label='Search'><div class='ph'>
+  <span class='mwrap'><button class='scope' id='scbtn' aria-haspopup='true' aria-expanded='false'><span id='scname'>Conversations</span> ⌄</button>
+    <div class='menu down' id='scmenu' hidden style='left:0;right:auto;width:200px'>
+      <button class='mi' data-s='Commands'><span>Commands</span><span></span></button>
+      <button class='mi' data-s='Files'><span>Files</span><span></span></button>
+      <button class='mi' data-s='Conversations'><span>Conversations</span><span></span></button>
+      <button class='mi' data-s='Projects'><span>Projects</span><span></span></button>
+    </div></span>
+  <input id='pq' placeholder='Search for conversations...' aria-label='Search'>
+  <span class='mwrap'><button class='tb' id='pfil' aria-label='Sort and filter' aria-haspopup='true' aria-expanded='false'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M4 7h16M7 12h10M10 17h4'/></svg></button>
+<div class='menu down' id='fmenu' hidden style='width:230px'>
+    <div class='mh'>Sort Conversations</div>
+    <button class='mi' data-sort='upd'><span>Last Updated</span><span></span></button>
+    <button class='mi' data-sort='lp'><span>Last Prompt</span><span></span></button>
+    <hr>
+    <div class='mh'>Filter</div>
+    <button class='mi' data-filter='unread'><span>Only Unread</span><span></span></button>
+    <button class='mi' data-filter='archived'><span>Only Archived</span><span></span></button>
+    <button class='mi' data-filter='auto'><span>Only Automations</span><span></span></button>
+  </div></span>
+</div><div class='pl' id='pl'></div></dialog>
+<dialog id='dlg' aria-label='Settings'>
+<nav class='snav'>
+<input class='ssearch' id='ss' type='search' placeholder='Search settings' aria-label='Search settings'>
+<div class='sgroup'>Settings</div>
+<div id='navs'><button class='nv' data-n='General'>General</button><button class='nv' data-n='Application'>Application</button><button class='nv' data-n='Appearance'>Appearance</button><button class='nv' data-n='Shortcuts'>Shortcuts</button><button class='nv' data-n='Notifications'>Notifications</button><button class='nv' data-n='Models'>Models</button><button class='nv' data-n='Browser'>Browser</button></div>
+<div class='sgroup'>Not in Project</div>
+<button class='nv' data-n='Conversations'>Conversations</button>
+<div style='flex:1'></div>
+<button class='nv'>Give Feedback</button>
+<div class='sprof'><div class='av' id='av'>N</div><div><span id='pn'>Nyvarix</span><small>nyvarix1@gmail.com</small></div></div>
+</nav>
+<div class='sbody'><button class='sx' id='sx' aria-label='Close settings'>×</button><div class='sinner' id='pane'></div></div>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const input=$('in'),thread=$('thread');
+function grow(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px'}
+input.addEventListener('input',grow);
+function add(text,bot){const d=document.createElement('div');d.className='msg'+(bot?' bot':'');d.textContent=text;thread.appendChild(d);$('stage').scrollTop=1e6}
+function send(){
+  const t=input.value.trim(); if(!t) return;
+  let c=convs.find(x=>x.id===active);
+  if(!c){c={id:nid++,title:t.length>28?t.slice(0,28)+'…':t,time:'now',pid:sel,upd:Date.now(),lp:Date.now(),msgs:[]};convs.unshift(c);active=c.id}
+  c.msgs.push({t:ctxs.length?t+'\n📎 '+ctxs.map(a=>a.name).join(', '):t,bot:0}); c.lp=c.upd=Date.now(); ctxs=[]; ctxRender(); input.value=''; grow(); show(); typing(c);
+  setTimeout(()=>{c.msgs.push({t:'This is a front-end demo, so there is no assistant connected yet.',bot:1});c.upd=Date.now();if(active===c.id)show();else{c.unread=true;list()}},900);
+}
+var convs=[{id:1,title:'Casual Greeting',time:'7h',upd:Date.now()-7*36e5,lp:Date.now()-7*36e5,msgs:[{t:'Hello!',bot:0},{t:'Hi Nyvarix! What are we working on today?',bot:1}]},{id:2,title:'Nightly test run',time:'3h',auto:true,unread:true,upd:Date.now()-3*36e5,lp:Date.now()-24*36e5,msgs:[{t:'Run the nightly tests',bot:0},{t:'Ran 42 tests. 41 passed and 1 failed (EnemySpawnerTests).',bot:1}]},{id:3,title:'Old prototype notes',time:'2d',archived:true,upd:Date.now()-48*36e5,lp:Date.now()-48*36e5,msgs:[{t:'Notes on the first prototype',bot:0},{t:'Saved. Nothing else to do here.',bot:1}]}],active=null,nid=4;
+function list(){if(projs)plist();
+  const box=$('convs');box.innerHTML='';
+  convs.filter(c=>!c.archived&&(!projs||!c.pid||!projs.some(p=>p.id===c.pid))).forEach(c=>{
+    const r=document.createElement('div');r.className='crow'+(c.id===active?' on':'');
+    const b=document.createElement('button');b.className='conv';
+    const a=document.createElement('span'),m=document.createElement('span');a.textContent=c.title;m.textContent=c.time;b.append(a,m);
+    if(c.id===active)b.setAttribute('aria-current','true');
+    b.onclick=()=>{active=c.id;show()};
+    const d=document.createElement('button');d.className='del';d.textContent='×';d.setAttribute('aria-label','Delete '+c.title);
+    d.onclick=()=>{convs=convs.filter(x=>x!==c);if(active===c.id)active=null;show()};
+    r.append(b,archBtn(c),d);box.appendChild(r);
+  });
+}
+function show(){
+  const c=convs.find(x=>x.id===active),has=c&&c.msgs.length;
+  if(c)c.unread=false;
+  thread.innerHTML=''; thread.hidden=!has;
+  $('logo').style.display=$('hello').style.display=$('sugg').style.display=has?'none':'';
+  $('stage').style.justifyContent=has?'flex-start':'center';
+  if(has)c.msgs.forEach(m=>add(m.t,m.bot));
+  list();
+}
+function newChat(){active=null;input.value='';grow();show();input.focus()}
+show();
+$('send').onclick=send;
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&(sendMode==='enter'?(!e.shiftKey&&!e.ctrlKey):e.ctrlKey)){e.preventDefault();send()}});
+$('newConv').onclick=newChat; $('plus').onclick=newChat;
+$('sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){input.value=b.dataset.p;grow();input.focus()}});
+var sendMode='enter',cur='General',st={layout:'se',queue:'queue',send:'enter',gpu:'12',theme:document.documentElement.dataset.theme||'system'};
+const R=(t,d,c)=>`<div class='srow'><div><div class='t'>${t}</div><div class='d'>${d}</div></div><div>${c}</div></div>`;
+const S=(id,o)=>`<div class='seg' data-id='${id}'>`+o.map(x=>`<button data-v='${x[0]}' class='${st[id]===x[0]?'on':''}'>${x[1]}</button>`).join('')+'</div>';
+const T=on=>`<button class='tog${on?' on':''}' role='switch' aria-checked='${on}' aria-label='Toggle'></button>`;
+const H=(t,s)=>`<h2>${t}</h2><p class='sub'>${s}</p>`;
+const simple={
+ Application:['Startup and window behavior.',[['Launch at startup','Open the app when you sign in.',0],['Automatic updates','Install updates in the background.',1]]],
+ Shortcuts:['Keyboard shortcuts.',[['Command palette','Open actions from anywhere.',1],['Focus message box','Jump straight to the input.',1]]],
+ Notifications:['Choose when to be notified.',[['Task finished','Notify when an agent completes a task.',1],['Needs your input','Notify when a task is waiting on you.',1]]],
+ Models:['Pick how models are used.',[['Show model in message box','Display the active model under the input.',1],['Auto-select model','Choose a model based on the task.',0]]],
+ Browser:['Browser access for agents.',[['Allow browsing','Let agents open web pages.',1],['Ask before opening links','Confirm each new site.',1]]],
+ Conversations:['Manage past conversations.',[['Save history','Keep conversations in the sidebar.',1],['Auto-delete after 30 days','Remove old conversations.',0]]]
+};
+function general(){return H('General','Configure agent execution, queued message delivery, and permissions.')+
+`<h3>Interface Layout</h3><div class='cards' style='margin-top:10px'>
+<button class='card${st.layout==='kw'?' on':''}' data-v='kw'>💼<b>Knowledge Work</b><span>Simplified interface for research, writing, and everyday tasks.</span></button>
+<button class='card${st.layout==='se'?' on':''}' data-v='se'>🛠<b>Software Engineering</b><span>Full interface for coding, developer tools, and managing agents.</span></button></div>
+<h3>Global Permissions</h3><p class='hint'>Configure global allowed and denied resource permissions.</p>
+<div class='group'>`+R('Permission preset','Controls the actions the agent can take.',`<button class='pill'>${PERMS[perm][0]} ⌄</button>`)+R(`Tool permissions<span class='badge'>5</span>`,'Modify permissions for file, terminal, and MCP tools.',`<button class='pill'>Open</button>`)+R('Network access rules','Configure allowed and denied URLs for reading.',`<button class='pill'>Open</button>`)+`</div>
+<h3>Input Box</h3><div class='group'>`+R('Queued messages','Configure when follow-up messages are sent.',S('queue',[['queue','Queue'],['now','Send Immediately']]))+R('Send message','Choose which key sends a message in the chat composer.',S('send',[['enter','Enter'],['ctrl','Ctrl+Enter']]))+`</div>
+<h3>Voice mode</h3><div class='group'>`+R('Voice','The voice used in Voice mode.',`<span style='color:var(--muted);margin-right:10px'>Not set</span><button class='pill'>Change</button>`)+R('Microphone','Input device for voice mode and dictation.',`<button class='pill'>System default ⌄</button>`)+`</div>`}
+function render(n){
+ cur=n;let h;
+ if(n==='General')h=general();
+ else if(n==='Appearance')h=H('Appearance','Customize how the app looks.')+`<div class='group'>`+R('Your name','Shown in the welcome message.',`<input id='nm' maxlength='30' aria-label='Your name'>`)+R('Theme','Match your system or pick one.',S('theme',[['system','System'],['light','Light'],['dark','Dark']]))+`</div>`;
+ else{const s=simple[n];h=H(n,s[0])+`<div class='group'>`+(n==='Models'?R('Graphics card memory','12 GB or more is recommended. With 8 GB, only Low and Medium are available. Bigger cards give Ultra a longer context.',S('gpu',[['8','8 GB'],['12','12 GB'],['16','16 GB'],['24','24 GB'],['32','32 GB']]))+R('Detect automatically','The desktop version will read your card and pick the right size for you. For now, choose it above.',`<button class='pill' disabled style='opacity:.5;cursor:not-allowed'>Detect</button>`):'')+s[1].map(r=>R(r[0],r[1],T(r[2]))).join('')+`</div>`}
+ $('pane').innerHTML=h;if(n==='Appearance')$('pane').insertAdjacentHTML('beforeend',lookPane());
+ if($('nm'))$('nm').value=$('uname').textContent;
+ document.querySelectorAll('.snav .nv').forEach(b=>b.classList.toggle('on',b.dataset.n===n));
+}
+function applyTheme(v){const r=document.documentElement;if(v==='system')delete r.dataset.theme;else r.dataset.theme=v}
+$('settings').onclick=()=>{render('General');$('dlg').showModal()};
+$('sx').onclick=()=>$('dlg').close();
+const menus=[['mbtn','mmenu'],['pbtn','pmenu'],['kbtn','kmenu'],['cpbtn','cpmenu'],['scbtn','scmenu'],['plusbtn','ctxmenu'],['permbtn','permmenu'],['pfil','fmenu']];
+function closeMenus(){mbClose();$('usub').hidden=true;$('psub').hidden=true;$('plug').classList.remove('on');$('vu').classList.remove('on');menus.forEach(([b,m])=>{$(m).hidden=true;$(b).setAttribute('aria-expanded','false')})}
+menus.forEach(([b,m])=>{$(b).onclick=e=>{e.stopPropagation();const open=$(m).hidden;closeMenus();$(m).hidden=!open;$(b).setAttribute('aria-expanded',String(open))}});
+document.addEventListener('click',e=>{if(!e.target.closest('.menu'))closeMenus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
+let pc=0;
+var projs=[];
+function plist(editId){cpRender();
+  const box=$('projs');box.innerHTML='';
+  projs.forEach(p=>{
+    const r=document.createElement('div');r.className='crow'+(p.id===sel?' on':'');
+    if(p.id===editId){
+      const i=document.createElement('input');i.className='ren';i.value=p.name;i.maxLength=40;i.setAttribute('aria-label','Project name');
+      let done=false;
+      const fin=ok=>{if(done)return;done=true;const v=i.value.trim();if(ok&&v)p.name=v;plist()};
+      i.onkeydown=ev=>{if(ev.key==='Enter')fin(true);else if(ev.key==='Escape')fin(false)};
+      i.onblur=()=>fin(true);
+      r.appendChild(i);box.appendChild(r);
+      i.focus();i.select();return;
+    }
+    const b=document.createElement('button');b.className='conv';
+    const a=document.createElement('span');a.textContent=p.name;b.appendChild(a);
+    b.onclick=()=>{if(sel===p.id)p.collapsed=!p.collapsed;else{sel=p.id;p.collapsed=false}plist()};b.ondblclick=()=>{p.collapsed=false;plist(p.id)};
+    b.onkeydown=ev=>{if(ev.key==='F2')plist(p.id)};
+    const ed=document.createElement('button');ed.className='del';ed.textContent='✎';ed.setAttribute('aria-label','Rename '+p.name);ed.onclick=()=>plist(p.id);
+    r.append(b,ed);box.appendChild(r);if(!p.collapsed)convs.filter(c=>c.pid===p.id&&!c.archived).forEach(c=>{const w=chatRow(c);w.style.marginLeft='14px';box.appendChild(w)});
+  });
+}
+function addProject(){pc++;const p={id:pc,name:'New Project '+pc};projs.push(p);sel=p.id;closeMenus();plist(p.id)}
+$('newProj').onclick=addProject;
+var sel=null;
+function chatRow(c){
+  const r=document.createElement('div');r.className='crow'+(c.id===active?' on':'');
+  const b=document.createElement('button');b.className='conv';
+  const a=document.createElement('span'),m=document.createElement('span');a.textContent=c.title;m.textContent=c.time;b.append(a,m);
+  b.onclick=()=>{active=c.id;show()};
+  const d=document.createElement('button');d.className='del';d.textContent='\u00d7';d.setAttribute('aria-label','Delete '+c.title);
+  d.onclick=()=>{convs=convs.filter(x=>x!==c);if(active===c.id)active=null;show()};
+  r.append(b,archBtn(c),d);return r;
+}
+function cpRender(){
+  const l=$('cplist');if(!l)return;
+  l.innerHTML='';
+  projs.forEach(p=>{
+    const b=document.createElement('button');b.className='mi';
+    const s=document.createElement('span');s.textContent=p.name;
+    const c=document.createElement('span');c.textContent=p.id===sel?'\u2713':'';
+    b.append(s,c);b.onclick=()=>{sel=p.id;plist();closeMenus()};
+    l.appendChild(b);
+  });
+  $('cphead').textContent=projs.length?'Projects':'No projects found';
+  $('cpnone').lastElementChild.textContent=sel===null?'\u2713':'';
+  const cur=projs.find(p=>p.id===sel);
+  $('cpname').textContent=cur?cur.name:'No Project';
+}
+$('cpnew').onclick=addProject;
+$('cpnone').onclick=()=>{sel=null;plist();closeMenus()};
+cpRender();
+$('sshHost').onclick=closeMenus;
+var z=100,pi=0,tt,shown=[];
+const appEl=document.querySelector('.app');
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2000)}
+function zoom(d){z=d?Math.min(200,Math.max(50,z+d)):100;appEl.style.zoom=z/100;appEl.style.width=appEl.style.height=(10000/z)+'%';toast('Zoom '+z+'%')}
+function hideWin(txt,btn){appEl.style.display='none';$('dtxt').textContent=txt;$('dbtn').textContent=btn;$('dock').hidden=false;$('dbtn').focus()}
+$('dbtn').onclick=()=>{$('dock').hidden=true;appEl.style.display=''};
+function maxWin(){const no=()=>toast('Fullscreen is not available here');try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(no)}catch(x){no()}}
+function togTheme(){const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark';st.theme=r.dataset.theme}
+const acts={newchat:newChat,newproj:addProject,palette:openPalette,zin:()=>zoom(10),zout:()=>zoom(-10),zreset:()=>zoom(0),update:()=>toast('You are up to date. Ingenium version 1.0.0'),min:()=>hideWin('Window minimized','Restore'),max:maxWin,close:()=>hideWin('Window closed','Reopen'),settings:()=>$('settings').click(),projfile:pickProjFile,setup:openSetup,models:()=>$('modBtn').click(),glass:()=>{look.style=look.style==='glass'?'classic':'glass';applyLook()},scan:()=>$('scanBtn').click(),sidebar:toggleSb,search:openSearch,theme:togTheme};
+function mbClose(){document.querySelectorAll('.mb .menu').forEach(m=>m.hidden=true);document.querySelectorAll('.mt').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-expanded','false')})}
+function mbOpen(b){closeMenus();b.nextElementSibling.hidden=false;b.classList.add('on');b.setAttribute('aria-expanded','true')}
+document.querySelectorAll('.mt').forEach(b=>{
+  b.onclick=e=>{e.stopPropagation();b.classList.contains('on')?closeMenus():mbOpen(b)};
+  b.onmouseenter=()=>{if(document.querySelector('.mt.on')&&!b.classList.contains('on'))mbOpen(b)};
+});
+$('menubar').addEventListener('click',e=>{const i=e.target.closest('[data-act]');if(i){mbClose();acts[i.dataset.act]()}});
+const cmds=[['New Conversation','newchat','Ctrl+N'],['Create Project','newproj',''],['Zoom In','zin',''],['Zoom Out','zout',''],['Reset Zoom','zreset',''],['Open Settings','settings',''],['Toggle Theme','theme',''],['Check for Updates','update',''],['Project Scan','scan',''],['Toggle Sidebar','sidebar','Ctrl+B'],['Search Conversations','search','Ctrl+K'],['Add Project from File','projfile',''],['Run Setup','setup',''],['Toggle Glass Style','glass',''],['Browse Models','models','']];
+function palList(){
+  const q=$('pq').value.toLowerCase();shown=scopeHits(q);pi=Math.min(pi,Math.max(shown.length-1,0));
+  const box=$('pl');box.innerHTML='';
+  if(!shown.length){box.innerHTML=`<div class='tag' style='padding:12px'>${emptyMsg()}</div>`;return}
+  shown.forEach((c,i)=>{const b=document.createElement('button');b.className='mi'+(i===pi?' on':'');const a=document.createElement('span');a.textContent=c[0];const k=document.createElement('span');k.className='tag';k.textContent=c[2];if(ICON[pmode]){const ic=document.createElement('span');ic.innerHTML=ICON[pmode];ic.style.cssText='display:flex;margin-right:10px;color:var(--muted)';a.style.cssText='display:flex;align-items:center';a.prepend(ic)}b.append(a,k);b.onclick=()=>runPal(c);box.appendChild(b)});
+}
+function runPal(c){$('pal').close();(c[3]||acts[c[1]])()}
+var pmode='cmd';
+function chatHits(q){
+  return convs.filter(c=>(!q||c.title.toLowerCase().includes(q)||c.msgs.some(m=>m.t.toLowerCase().includes(q)))&&passFilter(c)).sort((a,b)=>(b[sortKey]||0)-(a[sortKey]||0)).map(c=>{
+    const p=projs.find(x=>x.id===c.pid);
+    return [c.title,'open',(c.unread?'● ':'')+(c.archived?'Archived':c.auto?'Automation':p?p.name:c.time),()=>{active=c.id;if(c.pid)sel=c.pid;show()}];
+  });
+}
+function openPalette(){$('pq').value='';closeMenus();setScope('cmd');$('pal').showModal();$('pq').focus()}
+function openSearch(){$('pq').value='';closeMenus();setScope('chat');$('pal').showModal();$('pq').focus()}
+const SC={Commands:'cmd',Files:'file',Conversations:'chat',Projects:'proj'};
+const PH={cmd:'Type a command',file:'Search for files...',chat:'Search for conversations...',proj:'Search for projects...'};
+const ic=p=>`<svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linejoin='round'><path d='${p}'/></svg>`;
+const ICON={chat:ic('M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z'),proj:ic('M4 6a1 1 0 0 1 1-1h4l2 2h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6Z'),file:ic('M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM14 3v5h5')};
+const FILES=[['PlayerController.cs','Script'],['EnemySpawner.cs','Script'],['GameEvents.asset','ScriptableObject'],['MainMenu.unity','Scene'],['Enemy.prefab','Prefab']];
+var sortAZ=false;
+function emptyMsg(){return {cmd:'No matching commands',chat:'No matching conversations',proj:projs.length?'No matching projects':'No projects yet',file:rules.length?'No matching files':'No files yet. Scan a project to index its files.'}[pmode]}
+function scopeHits(q){
+  let r;
+  if(pmode==='chat')r=chatHits(q);
+  else if(pmode==='proj')r=projs.filter(p=>!q||p.name.toLowerCase().includes(q)).map(p=>[p.name,'open',convs.filter(c=>c.pid===p.id).length+' chats',()=>{sel=p.id;p.collapsed=false;plist()}]);
+  else if(pmode==='file')r=(rules.length?FILES:[]).filter(f=>!q||f[0].toLowerCase().includes(q)).map(f=>[f[0],'open',f[1],()=>toast('Opening files is not available yet')]);
+  else r=cmds.filter(c=>c[0].toLowerCase().includes(q));
+  if(sortAZ&&pmode!=='cmd')r=r.slice().sort((a,b)=>a[0].localeCompare(b[0]));
+  return r;
+}
+function setScope(m){
+  pmode=m;pi=0;
+  $('scname').textContent=Object.keys(SC).find(k=>SC[k]===m);
+  $('pq').placeholder=PH[m];
+  $('pal').setAttribute('aria-label','Search '+$('scname').textContent.toLowerCase());
+  $('scmenu').querySelectorAll('button').forEach(b=>b.lastElementChild.textContent=SC[b.dataset.s]===m?'\u2713':'');
+  palList();
+}
+$('scmenu').onclick=e=>{const b=e.target.closest('button');if(b){setScope(SC[b.dataset.s]);closeMenus();$('pq').focus()}};
+var sortKey='upd',chatFilter=null;
+function passFilter(c){
+  if(chatFilter==='archived')return !!c.archived;
+  if(c.archived)return false;
+  if(chatFilter==='unread')return !!c.unread;
+  if(chatFilter==='auto')return !!c.auto;
+  return true;
+}
+function archBtn(c){
+  const a=document.createElement('button');a.className='del';a.title='Archive';
+  a.innerHTML=`<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='4' rx='1'/><path d='M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4'/></svg>`;
+  a.setAttribute('aria-label','Archive '+c.title);
+  a.onclick=()=>{c.archived=true;if(active===c.id)active=null;show()};
+  return a;
+}
+function fmenuRender(){
+  $('fmenu').querySelectorAll('[data-sort]').forEach(b=>b.lastElementChild.textContent=b.dataset.sort===sortKey?'\u2713':'');
+  $('fmenu').querySelectorAll('[data-filter]').forEach(b=>b.lastElementChild.textContent=b.dataset.filter===chatFilter?'\u2713':'');
+  $('pfil').classList.toggle('on',!!chatFilter||sortKey!=='upd');
+}
+$('fmenu').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.sort)sortKey=b.dataset.sort;
+  else if(b.dataset.filter)chatFilter=chatFilter===b.dataset.filter?null:b.dataset.filter;
+  fmenuRender();pi=0;palList();
+};
+fmenuRender();
+function toggleSb(){
+  const m=document.querySelector('.main'),mob=matchMedia('(max-width:760px)').matches;
+  const open=mob?m.classList.toggle('showsb'):!m.classList.toggle('nosb');
+  $('sbToggle').setAttribute('aria-pressed',String(open));
+}
+$('sbToggle').onclick=toggleSb;
+$('srchBtn').onclick=openSearch;
+const PI=p=>`<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>${p}</svg>`;
+const PERMS={
+ review:['Request Review','Every command requires approval.',PI(`<path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z'/><circle cx='12' cy='12' r='3'/>`)],
+ default:['Default','Ask before sensitive operations.',PI(`<rect x='5' y='11' width='14' height='9' rx='2'/><path d='M8 11V8a4 4 0 0 1 8 0v3'/>`)],
+ auto:['Auto','Automatically decide if commands run.',PI(`<path d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Z'/>`)],
+ turbo:['Turbo','Run all commands without restrictions.',PI(`<rect x='5' y='11' width='14' height='9' rx='2'/><path d='M8 11V8a4 4 0 0 1 7.5-2'/>`)]
+};
+var perm='default';
+Object.keys(PERMS).forEach(k=>{
+  const b=document.createElement('button');b.className='perm';b.dataset.p=k;
+  b.innerHTML=PERMS[k][2]+`<span><b>${PERMS[k][0]}${k==='default'?` <span class='ntag'>From settings ⓘ</span>`:''}</b><small>${PERMS[k][1]}</small></span><span class='ck'></span>`;
+  $('permmenu').appendChild(b);
+});
+function setPerm(p){
+  perm=p;
+  $('permname').textContent=PERMS[p][0];
+  $('permico').innerHTML=PERMS[p][2];
+  $('permmenu').querySelectorAll('.perm').forEach(b=>b.querySelector('.ck').textContent=b.dataset.p===p?'\u2713':'');
+}
+$('permmenu').onclick=e=>{const b=e.target.closest('.perm');if(!b)return;setPerm(b.dataset.p);closeMenus();if(b.dataset.p==='turbo')toast('Turbo runs every command without asking for approval')};
+setPerm('default');
+const PLUGS=[['Unity','Unity MCP Server','Lets Ingenium control the Unity Editor: scenes, console and tests.'],['Unity','Profiler Reader','Reads Profiler data and flags memory spikes.'],['Coding','C# Analyzer','Checks code against your project rules and flags Unity mistakes, like allocations in Update.'],['Coding','Code Formatter','Applies your .editorconfig so formatting stays consistent.'],['Coding','Refactoring Tools','Renames and moves code safely, including serialized fields and references.'],['Coding','Documentation Writer','Adds XML summary comments to public methods.'],['Testing and debugging','Test Runner','Runs EditMode and PlayMode tests and reads the results.'],['Testing and debugging','Test Generator','Writes tests for the code it changes.'],['Testing and debugging','Error Debugger','Reads the console and stack traces to find the cause of errors.'],['Version control','Git','Checkpoints before edits, diffs and commit messages.'],['Version control','Code Review','Reviews changes like a pull request and points out risks.']].map(p=>({c:p[0],n:p[1],d:p[2],on:false}));
+function plugCount(){const n=PLUGS.filter(p=>p.on).length;$('pcount').textContent=n?n+(n===1?' plugin':' plugins')+' installed.':'No plugins installed yet.';const b=$('plugBadge');b.textContent=n;b.hidden=!n}
+function plugRender(){
+  $('pbd').innerHTML=`<p class='tag'>Demo list. Real plugins come later.</p>`+[...new Set(PLUGS.map(p=>p.c))].map(c=>`<h3>${c}</h3><div class='group'>`+PLUGS.map((p,i)=>p.c===c?R(p.n,p.d,`<button class='${p.on?'pill':'btn'}' data-i='${i}'>${p.on?'Remove':'Install'}</button>`):'').join('')+`</div>`).join('');
+  plugCount();
+}
+$('pbd').onclick=e=>{const b=e.target.closest('button[data-i]');if(b){const p=PLUGS[b.dataset.i];p.on=!p.on;plugRender()}};
+$('plugBtn').onclick=()=>{plugRender();$('plugd').showModal()};
+$('pmanage').onclick=()=>{closeMenus();$('plugBtn').click()};
+$('plugx').onclick=()=>$('plugd').close();
+function applyModel(id){const m=MODELS.find(x=>x.id===id);activeId=id;W=m.gb;KV=m.kv;LMODEL={Low:id,Medium:id,High:id,Ultra:id}}
+function setActive(id){applyModel(id);setLevel(level)}
+var modFilter='all';
+function startDl(id){
+  const m=MODELS.find(x=>x.id===id);if(m.dl!==undefined)return;
+  m.dl=0;modRender();mlist();
+  const t=setInterval(()=>{m.dl+=Math.max(3,Math.round(100/(m.gb*1.5)));if(m.dl>=100){clearInterval(t);delete m.dl;m.on=true}modRender();mlist()},250);
+}
+function modRender(){
+  const q=$('modq').value.toLowerCase();
+  const list=MODELS.filter(m=>(!q||(m.n+' '+m.by).toLowerCase().includes(q))&&(modFilter==='all'||(modFilter==='fits'&&m.min<=gpu)||(modFilter==='on'&&m.on)));
+  $('modbd').innerHTML=(list.length?`<div class='group'>`+list.map(m=>{
+    const fit=m.min<=gpu,act=activeId===m.id;
+    let c;
+    if(m.dl!==undefined)c=`<span class='tag'>${m.dl}%</span>`;
+    else if(!m.on)c=fit?`<button class='btn' data-dl='${m.id}'>Download</button>`:`<span class='tag'>Needs ${m.min} GB card</span>`;
+    else if(act)c=`<span>✓ In use</span>`;
+    else c=`<button class='pill' data-use='${m.id}'>Use</button>`+(m.id!=='ic'?` <button class='pill' data-rm='${m.id}' aria-label='Remove ${m.n}'>Remove</button>`:'');
+    return R(`${m.n} <span class='ntag'>${m.by}</span>`,`${m.d} ${m.gb} GB download. Needs a ${m.min} GB card.`,c);
+  }).join('')+`</div>`:`<p class='tag'>No models match.</p>`)+`<p class='tag' style='margin-top:14px'>Sizes and card requirements are estimates.</p>`;
+}
+$('modbd').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.dl)startDl(b.dataset.dl);
+  else if(b.dataset.use){setActive(b.dataset.use);modRender()}
+  else if(b.dataset.rm){const m=MODELS.find(x=>x.id===b.dataset.rm);m.on=false;if(activeId===m.id)setActive('ic');modRender();mlist()}
+};
+$('modq').oninput=modRender;
+$('modf').onclick=e=>{const b=e.target.closest('button');if(!b)return;modFilter=b.dataset.v;$('modf').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));modRender()};
+$('modBtn').onclick=()=>{modRender();$('modd').showModal()};
+$('browseModels').onclick=()=>{closeMenus();$('modBtn').click()};
+$('modx').onclick=()=>$('modd').close();
+$('modd').addEventListener('click',e=>{if(e.target===$('modd'))$('modd').close()});
+var sStep=0,sDl=0,sTimer=null;
+const SSTEPS=['Welcome','Computer','Model','Preferences'];
+function lsGet(){try{return localStorage.getItem('ingenium.setup')}catch(e){return null}}
+function lsSet(){try{localStorage.setItem('ingenium.setup','1')}catch(e){}}
+function openSetup(){
+  closeMenus();sStep=0;
+  st.perm=perm;st.lvl=level;st.name=$('uname').textContent;
+  $('setup').showModal();setupRender();
+}
+function setupRender(){
+  const steps=[
+   ['Welcome to Ingenium','A coding assistant for Unity that runs on your computer. Let us set up a few things.',
+    `<div class='group'>`+R('Your name','What should Ingenium call you?',`<input id='sname' maxlength='30' aria-label='Your name'>`)+R('Theme','Match your system or pick one.',S('theme',[['system','System'],['light','Light'],['dark','Dark']]))+`</div>`],
+   ['Your computer','Ingenium runs its model on your graphics card, so it needs to know how much memory the card has.',
+    `<div class='group'>`+R('Graphics card memory','12 GB or more is recommended.',S('gpu',[['8','8 GB'],['12','12 GB'],['16','16 GB'],['24','24 GB'],['32','32 GB']]))+`</div><p class='tag' style='margin-top:12px'>${gpu<12?'With less than 12 GB, only Low and Medium are available.':'All four usage levels are available.'} The desktop version will detect this for you.</p>`],
+   ['Download the model','Ingenium Coder runs fully on your computer. Nothing is sent to the cloud and there is no usage limit.',
+    `<div class='group'>`+R('Ingenium Coder',W+' GB download',sDl===0?`<button class='btn' data-dl='1'>Download</button>`:sDl<100?`<span class='tag'>${sDl}%</span>`:`<span>✓ Installed</span>`)+`</div>`+(sDl>0&&sDl<100?`<div class='bar' style='margin:12px 0'><i style='width:${sDl}%'></i></div>`:'')+(sDl===0?`<p class='tag' style='margin-top:12px'>You can skip this and download it later.</p>`:'')],
+   ['Your preferences','You can change these any time in Settings.',
+    `<div class='group'>`+R('Permissions','How much Ingenium can do without asking.',S('perm',[['review','Review'],['default','Default'],['auto','Auto']]))+R('Starting level','How hard Ingenium thinks by default.',S('lvl',[['Low','Low'],['Medium','Medium'],['High','High'],['Ultra','Ultra']]))+`</div>`]
+  ];
+  const [t,s,b]=steps[sStep],busy=sStep===2&&sDl>0&&sDl<100;
+  $('sdots').innerHTML=SSTEPS.map((_,i)=>`<i class='dot2${i<=sStep?' on':''}'></i>`).join('');
+  $('sbody').innerHTML=`<h2>${t}</h2><p class='sub'>${s}</p>`+b;
+  $('sfoot').innerHTML=`<button class='tag' id='sSkip'>Skip setup</button><span style='flex:1'></span>`+(sStep>0?`<button class='btn sec' id='sBack'>Back</button>`:'')+`<button class='btn' id='sNext'${busy?' disabled':''}>${sStep===3?'Finish':'Next'}</button>`;
+  if($('sname'))$('sname').value=st.name;
+  document.querySelectorAll('.seg[data-id=lvl] button').forEach(x=>{x.disabled=LV[x.dataset.v][2]>gpu});
+}
+function setupFinish(){
+  const n=(st.name||'').trim();
+  if(n){$('uname').textContent=n;$('pn').textContent=n;$('av').textContent=n[0].toUpperCase()}
+  setPerm(st.perm);setLevel(st.lvl);
+  $('setup').close();toast('Setup complete. Welcome to Ingenium');
+}
+$('setup').addEventListener('input',e=>{if(e.target.id==='sname')st.name=e.target.value});
+$('setup').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.closest('.seg')){
+    const id=b.closest('.seg').dataset.id;st[id]=b.dataset.v;
+    if(id==='theme')applyTheme(b.dataset.v);
+    if(id==='gpu'){gpu=+b.dataset.v;setLevel(level);st.lvl=level}
+    setupRender();
+  }
+  else if(b.dataset.dl){
+    if(sTimer)return;sDl=1;setupRender();
+    sTimer=setInterval(()=>{sDl=Math.min(100,sDl+7);if(sDl>=100){clearInterval(sTimer);sTimer=null}setupRender()},250);
+  }
+  else if(b.id==='sNext'){if(sStep===3)setupFinish();else{sStep++;setupRender()}}
+  else if(b.id==='sBack'){sStep--;setupRender()}
+  else if(b.id==='sSkip')$('setup').close();
+});
+$('setup').addEventListener('close',()=>{lsSet();clearInterval(sTimer);sTimer=null;sDl=0});
+const LOOK0={style:'glass',wall:'aurora',accent:'',blur:24,glass:55,radius:14,dens:'comfortable',font:'sans',glow:true,motion:true};
+var look=Object.assign({},LOOK0);
+try{Object.assign(look,JSON.parse(localStorage.getItem('ingenium.look')||'{}'))}catch(e){}
+function applyLook(){
+  const r=document.documentElement,s=r.style;
+  r.dataset.style=look.style;r.dataset.wall=look.wall;r.dataset.dens=look.dens;r.dataset.font=look.font;
+  r.dataset.glow=look.glow?'on':'off';r.dataset.motion=look.motion?'on':'off';
+  s.setProperty('--blur',look.blur+'px');s.setProperty('--ga',look.glass/100);s.setProperty('--r',look.radius+'px');
+  s.setProperty('--acc',look.accent||'#6366f1');
+  if(look.accent){s.setProperty('--accent',look.accent);r.dataset.accent='1'}else{s.removeProperty('--accent');delete r.dataset.accent}
+  try{localStorage.setItem('ingenium.look',JSON.stringify(look))}catch(e){}
+}
+function lookPane(){
+  const SW=(k,l)=>`<div class='sws'>`+l.map(x=>`<button class='sw${look[k]===x[0]?' on':''}' data-look='${k}' data-v='${x[0]}' style='background:${x[1]}' aria-label='${x[2]}' title='${x[2]}'></button>`).join('')+`</div>`;
+  const SG=(k,o)=>`<div class='seg' data-look='${k}'>`+o.map(x=>`<button data-v='${x[0]}' class='${look[k]===x[0]?'on':''}'>${x[1]}</button>`).join('')+`</div>`;
+  const RG=(k,a,b,u)=>`<div style='display:flex;align-items:center;gap:10px'><input type='range' min='${a}' max='${b}' value='${look[k]}' data-look='${k}' data-u='${u}' aria-label='${k}'><span class='tag' style='min-width:44px;text-align:right'>${look[k]}${u}</span></div>`;
+  const TG=(k)=>T(look[k]).replace(`class='tog`,`data-look='${k}' class='tog`);
+  return `<h3>Glass</h3><div class='group'>`+
+   R('Style','Classic is flat. Glass is see-through with blur and depth.',SG('style',[['classic','Classic'],['glass','Glass']]))+
+   R('Wallpaper','Shown behind the glass.',SW('wall',[['aurora','linear-gradient(135deg,#34d399,#8b5cf6)','Aurora'],['sunset','linear-gradient(135deg,#fb923c,#ec4899)','Sunset'],['ocean','linear-gradient(135deg,#38bdf8,#14b8a6)','Ocean'],['forest','linear-gradient(135deg,#84cc16,#0d9488)','Forest'],['graphite','linear-gradient(135deg,#9ca3af,#4b5563)','Graphite'],['accent','conic-gradient(#6366f1,#ec4899,#06b6d4,#6366f1)','Match accent']]))+
+   R('Blur','How much the glass blurs what is behind it.',RG('blur',0,60,'px'))+
+   R('Transparency','Lower is more see-through.',RG('glass',20,95,'%'))+
+   R('Light follows cursor','A soft highlight moves across the glass.',TG('glow'))+`</div>`+
+  `<h3>Color and shape</h3><div class='group'>`+
+   R('Accent color','Used for buttons, bars and highlights.',SW('accent',[['','linear-gradient(135deg,#1a1a1a,#ececea)','Default'],['#3b82f6','#3b82f6','Blue'],['#8b5cf6','#8b5cf6','Violet'],['#ec4899','#ec4899','Pink'],['#f97316','#f97316','Orange'],['#10b981','#10b981','Green'],['#14b8a6','#14b8a6','Teal']]))+
+   R('Corner roundness','From sharp to very round.',RG('radius',0,28,'px'))+`</div>`+
+  `<h3>Layout and text</h3><div class='group'>`+
+   R('Density','How much space things take up.',SG('dens',[['compact','Compact'],['comfortable','Normal'],['spacious','Roomy']]))+
+   R('Font','The typeface used across the app.',SG('font',[['sans','Sans'],['serif','Serif'],['mono','Mono'],['rounded','Round']]))+
+   R('Animations','Turn off to remove all motion.',TG('motion'))+`</div>`+
+  `<p style='margin-top:18px'><button class='btn sec' data-reset='1'>Reset appearance</button></p>`;
+}
+$('pane').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.reset){look=Object.assign({},LOOK0);applyLook();render('Appearance');return}
+  const host=b.closest('[data-look]');if(!host)return;
+  const k=host.dataset.look;
+  if(b.classList.contains('tog')){look[k]=!look[k];applyLook();return}
+  if(b.dataset.v===undefined)return;
+  look[k]=(k==='blur'||k==='glass'||k==='radius')?+b.dataset.v:b.dataset.v;
+  applyLook();render('Appearance');
+},true);
+$('pane').addEventListener('input',e=>{const t=e.target;if(t.type==='range'&&t.dataset.look){look[t.dataset.look]=+t.value;t.nextElementSibling.textContent=t.value+t.dataset.u;applyLook()}},true);
+var mraf=0;
+document.addEventListener('pointermove',e=>{
+  if(look.style!=='glass'||!look.glow||mraf)return;
+  mraf=requestAnimationFrame(()=>{mraf=0;const s=document.documentElement.style;s.setProperty('--mx',e.clientX+'px');s.setProperty('--my',e.clientY+'px')});
+});
+applyLook();
+setTimeout(()=>{$('splash').classList.add('out');setTimeout(()=>$('splash').remove(),600)},1000);
+setTimeout(()=>{if(!lsGet())openSetup()},1600);
+$('plugd').addEventListener('click',e=>{if(e.target===$('plugd'))$('plugd').close()});
+plugCount();
+function pickProjFile(){closeMenus();$('projFile').click()}
+$('projFileBtn').onclick=pickProjFile;
+$('cpfile').onclick=pickProjFile;
+$('projFile').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const n=f.name==='ProjectVersion.txt'?'Unity Project':(f.name.replace(/\.[^.]+$/,'')||'Project');
+  pc++;const p={id:pc,name:n,file:f.name};projs.push(p);sel=p.id;plist();
+  toast('Added project '+n+' from '+f.name);
+};
+var ctxs=[];
+function typing(c){if(active!==c.id)return;const d=document.createElement('div');d.className='msg bot typing';d.innerHTML='<i></i><i></i><i></i>';thread.appendChild(d);$('stage').scrollTop=1e6}
+function ctxRender(){
+  const box=$('att');box.innerHTML='';box.hidden=!ctxs.length;
+  ctxs.forEach((a,i)=>{const s=document.createElement('span');s.textContent=a.name;const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','Remove '+a.name);x.onclick=()=>{ctxs.splice(i,1);ctxRender()};s.appendChild(x);box.appendChild(s)});
+}
+$('ctxmenu').onclick=e=>{
+  const b=e.target.closest('[data-c]');if(!b)return;
+  const c=b.dataset.c;closeMenus();
+  if(c==='files')$('fileIn').click();
+  else if(c==='folder')$('dirIn').click();
+  else if(c==='mentions'||c==='actions'){const ch=c==='mentions'?'@':'/';const s=input.selectionStart==null?input.value.length:input.selectionStart;input.value=input.value.slice(0,s)+ch+input.value.slice(s);input.focus();input.selectionStart=input.selectionEnd=s+1;grow()}
+  else if(c==='browser'){if(!ctxs.some(x=>x.name==='Browser'))ctxs.push({name:'Browser'});ctxRender()}
+  else if(c==='drive')toast('Google Drive is not available yet');
+};
+$('fileIn').onchange=e=>{[...e.target.files].forEach(f=>ctxs.push({name:f.name}));e.target.value='';ctxRender()};
+$('dirIn').onchange=e=>{const fs=[...e.target.files];if(fs.length){const n=(fs[0].webkitRelativePath||'').split('/')[0]||'Folder';ctxs.push({name:n+'/ ('+fs.length+' files)'})}e.target.value='';ctxRender()};
+$('pq').oninput=()=>{pi=0;palList()};
+$('pq').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();pi=Math.min(pi+1,shown.length-1);palList()}else if(e.key==='ArrowUp'){e.preventDefault();pi=Math.max(pi-1,0);palList()}else if(e.key==='Enter'&&shown[pi])runPal(shown[pi])};
+$('pal').addEventListener('click',e=>{if(e.target===$('pal'))$('pal').close()});
+var rules=[],saved=0,asks=[],scanTimer;
+const SCAN=[
+ ['Architecture',['Systems communicate through ScriptableObject event channels','No singletons in gameplay code; dependencies are injected through serialized fields','6 assembly definitions: Core, Gameplay, UI, Audio, Editor, Tests']],
+ ['Naming',['PascalCase for methods and properties','Private fields use _camelCase; serialized fields use [SerializeField] private','Namespaces follow the folder path (Game.Gameplay.Enemies)']],
+ ['Code style',['Braces on a new line, 4-space indent','XML summary comments on public methods','Early returns instead of nested ifs']],
+ ['Unity patterns',['Cache GetComponent results in Awake','Assets load through Addressables','Player input goes through the Input System actions asset']]
+];
+const ASKS=[{q:'AudioManager is a singleton, but other systems use event channels. What should new audio code follow?',o:['Event channels','Singleton','Ask each time']}];
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/'/g,'&#39;').replace(/\x22/g,'&quot;')}
+function sbd(h){$('sbd').innerHTML=h}
+function badge(){const b=$('scanBadge');b.textContent=saved;b.hidden=!saved}
+function scanIdle(){
+  $('ssub').textContent='Learn how your project is built so new code matches it.';
+  sbd(`<p>Ingenium reads your scripts, scenes, prefabs and packages, then builds a profile of your conventions. You can review and correct it before it is used.</p><div class='group'>`+R('Project','Sample Unity project (demo)',`<span class='pill'>Unity 6</span>`)+`</div><p style='margin-top:18px'><button class='btn' id='goScan'>Scan project</button></p>`+(saved?`<p class='tag'>${saved} rules are currently saved.</p>`:''));
+  $('goScan').onclick=runScan;
+}
+function runScan(){
+  const steps=['Reading scripts and assembly definitions','Mapping scenes and prefabs','Checking packages and Unity version','Comparing naming and style patterns','Building project profile'];
+  $('ssub').textContent='Scanning project...';
+  sbd(`<div id='steps'>`+steps.map(s=>`<div class='step'><span>○</span>${s}</div>`).join('')+`</div>`);
+  const els=document.querySelectorAll('#steps .step');let i=0;
+  clearInterval(scanTimer);
+  scanTimer=setInterval(()=>{
+    if(i<els.length){els[i].classList.add('done');els[i].firstChild.textContent='✓';i++}
+    else{clearInterval(scanTimer);buildRules();scanResults()}
+  },600);
+}
+function buildRules(){
+  const keep=rules.filter(r=>r.c==='Custom');rules=[];
+  SCAN.forEach(([c,l])=>l.forEach(t=>rules.push({c,t,on:true})));
+  rules.push(...keep);asks=ASKS.map(a=>({...a,a:null}));
+}
+function scanResults(){
+  $('ssub').textContent='Here is what Ingenium learned. Edit anything that is wrong.';
+  let h=`<div class='chips'>`+['Unity 6000.0','URP','214 scripts','38 scenes','126 prefabs'].map(c=>`<span class='chip'>${c}</span>`).join('')+`</div><p class='tag'>Demo results. Connecting a real Unity project comes later.</p>`;
+  asks.forEach((a,i)=>{if(a.a===null)h+=`<div class='ask'><div>${esc(a.q)}</div><div class='seg' data-ask='${i}' style='margin-top:10px;width:max-content;max-width:100%'>`+a.o.map(o=>`<button data-o='${esc(o)}'>${esc(o)}</button>`).join('')+`</div></div>`});
+  [...new Set(rules.map(r=>r.c))].forEach(c=>{
+    h+=`<h3>${esc(c)}</h3><div class='group'>`;
+    rules.forEach((r,i)=>{if(r.c===c)h+=`<div class='rule'>`+T(r.on).replace(`class='tog`,`data-i='${i}' class='tog`)+`<input class='rtx' data-i='${i}' value='${esc(r.t)}' aria-label='Rule'><button class='rx' data-i='${i}' aria-label='Delete rule'>×</button></div>`});
+    h+=`</div>`;
+  });
+  h+=`<h3>Add a rule</h3><div class='group'><div class='rule'><input class='rtx' id='nr' placeholder='e.g. Use object pooling for projectiles' aria-label='New rule'><button class='pill' id='addr'>Add</button></div></div>`;
+  h+=`<p style='margin-top:20px;display:flex;gap:10px;justify-content:flex-end'><button class='btn sec' id='rescan'>Re-scan</button><button class='btn' id='saver'>Save rules</button></p>`;
+  sbd(h);
+}
+$('sbd').addEventListener('input',e=>{if(e.target.classList.contains('rtx')&&e.target.dataset.i!==undefined)rules[e.target.dataset.i].t=e.target.value});
+$('sbd').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.classList.contains('tog')){const r=rules[b.dataset.i];r.on=!r.on;b.classList.toggle('on',r.on);b.setAttribute('aria-checked',r.on)}
+  else if(b.classList.contains('rx')){rules.splice(b.dataset.i,1);scanResults()}
+  else if(b.id==='addr'){const v=$('nr').value.trim();if(v){rules.push({c:'Custom',t:v,on:true});scanResults()}}
+  else if(b.id==='rescan')runScan();
+  else if(b.id==='saver'){saved=rules.filter(r=>r.on&&r.t.trim()).length;badge();toast('Saved '+saved+' project rules')}
+  else if(b.closest('[data-ask]')){const a=asks[b.closest('[data-ask]').dataset.ask];a.a=b.dataset.o;rules.push({c:'Architecture',t:'Audio systems: '+b.dataset.o,on:true});scanResults()}
+});
+$('scanBtn').onclick=()=>{$('scan').showModal();rules.length?scanResults():scanIdle()};
+$('scx').onclick=()=>$('scan').close();
+$('scan').addEventListener('close',()=>clearInterval(scanTimer));
+$('scan').addEventListener('click',e=>{if(e.target===$('scan'))$('scan').close()});
+document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();if(e.shiftKey&&k==='p'){e.preventDefault();openPalette()}else if(!e.shiftKey&&k==='n'){e.preventDefault();newChat()}else if(!e.shiftKey&&k==='b'){e.preventDefault();toggleSb()}else if(!e.shiftKey&&k==='k'){e.preventDefault();openSearch()}});
+function usage(o){$('usub').hidden=!o;$('vu').classList.toggle('on',o)}
+$('vu').onclick=e=>{e.stopPropagation();usage($('usub').hidden)};
+$('vu').onmouseenter=()=>usage(true);
+function plugs(o){$('psub').hidden=!o;$('plug').classList.toggle('on',o)}
+$('plug').onclick=e=>{e.stopPropagation();plugs($('psub').hidden)};
+$('plug').onmouseenter=()=>plugs(true);
+var LV={};
+var gpu=12,level='Medium';
+const MODELS=[
+ 
+ {id:'ic',n:'Ingenium Coder',by:'Ingenium',gb:4.4,kv:.055,min:8,on:true,d:'The built-in model, tuned for Unity C#.'},
+ {id:'q3',n:'Qwen 2.5 Coder 3B',by:'Alibaba',gb:1.9,kv:.035,min:8,on:false,d:'Small and fast, good for quick edits.'},
+ {id:'q4',n:'Qwen3.5 4B',by:'Alibaba',gb:3.4,kv:.045,min:8,on:false,d:'Small model with tool calling and thinking.'},
+ {id:'q7',n:'Qwen 2.5 Coder 7B',by:'Alibaba',gb:4.4,kv:.055,min:8,on:false,d:'A solid all-round coding model for its size.'},
+ {id:'q14',n:'Qwen 2.5 Coder 14B',by:'Alibaba',gb:9,kv:.09,min:16,on:false,d:'Handles larger changes and refactors better.'},
+ {id:'dsl',n:'DeepSeek-Coder-V2-Lite 16B',by:'DeepSeek',gb:9.5,kv:.06,min:16,on:false,d:'Mixture-of-experts coder that stays quick.'},
+ {id:'cod',n:'Codestral 22B',by:'Mistral',gb:13,kv:.11,min:24,on:false,d:'Code-focused model with long-context support.'},
+ {id:'dev',n:'Devstral 24B',by:'Mistral',gb:14,kv:.12,min:24,on:false,d:'Built for agent-style coding tasks.'},
+ {id:'g20',n:'gpt-oss-20b',by:'OpenAI',gb:13,kv:.09,min:24,on:false,d:'Open reasoning model with tool use.'},
+ {id:'q27',n:'Qwen3.8-27B',by:'Alibaba',gb:17,kv:.14,min:32,on:false,d:'Large and capable, needs a high-end card.'},
+ 
+ 
+ 
+];
+var LMODEL={Low:'ic',Medium:'ic',High:'ic',Ultra:'ic'};
+var W=4.4,KV=0.055,activeId='ic';
+const LEVELS={
+ Low:{ctx:8,think:'Quick answers with little thinking, one attempt',min:8},
+ Medium:{ctx:16,think:'Thinks before editing and runs the compiler once',min:8},
+ High:{ctx:24,think:'Plans first, runs compile and tests, fixes failures (up to 3 tries)',min:12},
+ Ultra:{ctx:0,think:'Deepest thinking, reviews its own work, retries until tests pass',min:12}
+};
+function buildLV(){if(MODELS.find(x=>x.id===activeId).min>gpu)applyModel('ic');
+  LV={};
+  Object.keys(LEVELS).forEach(l=>{
+    const L=LEVELS[l];
+    const ctx=L.ctx||Math.max(24,Math.min(128,Math.floor((0.55*gpu-W)/KV/8)*8));
+    const gb=Math.round((W+ctx*KV)*10)/10;
+    LV[l]=[L.think+'. '+ctx+'K context. Uses about '+gb+' GB of VRAM.',gb,gb>0.8*gpu?99:(L.min>gpu?99:0)];
+  });
+}
+function mlist(){
+  const box=$('mlist');box.innerHTML='';
+  MODELS.filter(m=>m.on).forEach(m=>{
+    const act=LMODEL[level]===m.id,ok=true;
+    let r;
+    if(!ok)r=`<span class='tag'>Needs ${m.card} GB card</span>`;
+    else if(m.dl!==undefined)r=`<span class='tag'>${m.dl}%</span>`;
+    else if(m.on)r=act?'<span>✓</span>':`<span class='tag'>Installed</span>`;
+    else r=`<button class='upg' data-dl='${m.id}'>Download</button>`;
+    const d=document.createElement('div');d.className='mi';
+    d.innerHTML=`<div><div>${m.n}${act?` <span class='ntag'>In use</span>`:''}</div><div class='tag'>${m.gb} GB, runs on your computer</div></div>`+r;
+    d.onclick=()=>{if(m.dl===undefined)setActive(m.id)};d.style.cursor='pointer';box.appendChild(d);
+  });
+  $('mname').textContent=MODELS.find(x=>x.id===LMODEL[level]).n;
+}
+$('mlist').addEventListener('click',e=>{
+  const b=e.target.closest('[data-dl]');if(!b)return;
+  e.stopPropagation();
+  const m=MODELS.find(x=>x.id===b.dataset.dl);if(m.dl!==undefined)return;
+  m.dl=0;mlist();
+  const t=setInterval(()=>{m.dl+=10;if(m.dl>=100){clearInterval(t);delete m.dl;m.on=true;toast('Downloaded '+m.n)}mlist()},250);
+});
+document.querySelectorAll('.quota').forEach(q=>{q.innerHTML=`<div><b style='font-weight:500'>Unlimited usage</b><div class='tag'>Runs on your computer</div></div>`});
+function setLevel(l){buildLV();
+  if(LV[l][2]>gpu)l='Medium';
+  level=l;
+  document.querySelectorAll('.lvl').forEach(e=>e.textContent=l);
+  document.querySelectorAll('#lvseg button').forEach(b=>{b.classList.toggle('on',b.dataset.l===l);b.disabled=LV[b.dataset.l][2]>gpu;b.title=b.disabled?'Needs a 12 GB or larger card':''});
+  $('lvdesc').textContent=LV[l][0];
+  $('lvwarn').textContent=gpu<12?'Your card has less than 12 GB, so High and Ultra are turned off.':'';
+  const u=LV[l][1];
+  $('vsub').textContent='Model uses '+u+' GB of '+gpu+' GB';
+  $('vfree').textContent=(gpu-u)+' GB free';
+  $('vbar').style.width=(u/gpu*100)+'%';
+  mlist();
+}
+$('lvseg').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)setLevel(b.dataset.l)};
+setLevel('Medium');
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+document.querySelector('.snav').addEventListener('click',e=>{const b=e.target.closest('.nv');if(b&&b.dataset.n)render(b.dataset.n)});
+$('ss').oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#navs .nv').forEach(b=>b.style.display=b.textContent.toLowerCase().includes(q)?'':'none')};
+$('pane').addEventListener('input',e=>{if(e.target.id==='nm'){const n=e.target.value.trim()||'Nyvarix';$('uname').textContent=n;$('pn').textContent=n;$('av').textContent=n[0].toUpperCase()}});
+$('pane').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.classList.contains('card')){st.layout=b.dataset.v;render(cur)}
+ else if(b.classList.contains('tog')){b.classList.toggle('on');b.setAttribute('aria-checked',b.classList.contains('on'))}
+ else if(b.closest('.seg')){const id=b.closest('.seg').dataset.id;st[id]=b.dataset.v;if(id==='send')sendMode=b.dataset.v;if(id==='theme')applyTheme(b.dataset.v);if(id==='gpu'){gpu=+b.dataset.v;setLevel(level)}render(cur)}
+});
+</script>
+</body>
+</html>
